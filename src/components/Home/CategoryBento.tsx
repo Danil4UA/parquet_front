@@ -27,20 +27,32 @@ interface Tile {
   href: string;
   label: string;
   categories: string[]; // backend category names this tile covers
-  tall?: boolean;
+  sub?: string; // replaces the "from price" line (used by the Sale tile)
 }
 
-/** Four real product categories as an asymmetric grid, plus a dark "Sale" tile while sales exist. */
+const captionClass =
+  "absolute inset-x-0 bottom-0 flex flex-col items-start gap-0.5 bg-gradient-to-t from-[#171717]/75 via-[#171717]/35 to-transparent p-3 pt-10 text-white sm:p-3.5";
+
+/**
+ * Categories in two groups: floors (wood, laminate, SPC) as large tiles, then walls & finishing
+ * (cladding, panels) as smaller ones, with the Sale tile joining the second row while sales exist.
+ */
 const CategoryBento = ({ categoryImages, summary, products, language }: CategoryBentoProps) => {
   const t = useTranslations("HomePage");
   const tSidebar = useTranslations("Sidebar");
   const { salesAvailable } = useSalesAvailable(language);
 
-  const tiles: Tile[] = [
-    { slug: "wood", href: "/products/wood", label: tSidebar("wood"), categories: ["Wood"], tall: true },
+  const floors: Tile[] = [
+    { slug: "wood", href: "/products/wood", label: tSidebar("wood"), categories: ["Wood"] },
     { slug: "laminate", href: "/products/laminate", label: tSidebar("laminate"), categories: ["Laminate"] },
     { slug: "spc", href: "/products/spc", label: tSidebar("spc"), categories: ["SPC"] },
-    { slug: "cladding", href: "/products/cladding", label: t("panels_cladding"), categories: ["Cladding", "Panels"] },
+  ];
+  const finishing: Tile[] = [
+    { slug: "cladding", href: "/products/cladding", label: tSidebar("cladding"), categories: ["Cladding"] },
+    { slug: "panels", href: "/products/panels", label: tSidebar("panels"), categories: ["Panels"] },
+    ...(salesAvailable
+      ? [{ slug: "sales", href: "/products/sales", label: t("sales_tile"), categories: [], sub: t("sales_tile_sub") }]
+      : []),
   ];
 
   const minPrice = (categories: string[]) => {
@@ -50,6 +62,27 @@ const CategoryBento = ({ categoryImages, summary, products, language }: Category
   const photo = (tile: Tile) =>
     categoryImages[tile.slug] || products.find((p) => tile.categories.includes(p.category))?.images[0];
 
+  const renderTile = (tile: Tile, className: string, sizes: string) => {
+    const src = photo(tile);
+    const price = minPrice(tile.categories);
+    const sub = tile.sub ?? (price !== undefined ? t("from_price", { price }) : undefined);
+    return (
+      <Link
+        key={tile.slug}
+        href={tile.href}
+        className={`group relative block overflow-hidden rounded-[14px] ${tile.slug === "sales" ? "bg-[#171717]" : "bg-[#F5F5F4]"} ${className}`}
+      >
+        {src && <Image src={src} alt={tile.label} fill sizes={sizes} className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
+        <span className={captionClass}>
+          <b className="text-[14px] font-semibold leading-tight sm:text-[17px]">{tile.label}</b>
+          {sub && <span className="text-[11px] opacity-90 sm:text-xs">{sub}</span>}
+        </span>
+      </Link>
+    );
+  };
+
+  const groupTitle = "mb-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#6F6C66] sm:mb-3";
+
   return (
     <section className="py-11 sm:py-[72px]">
       <div className="mx-auto max-w-[1180px] px-4 sm:px-7">
@@ -58,34 +91,21 @@ const CategoryBento = ({ categoryImages, summary, products, language }: Category
           moreHref="/products/all"
           moreLabel={t("all_catalog")}
         />
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-[1.15fr_1fr_1fr] md:gap-3.5">
-          {tiles.map((tile) => {
-            const src = photo(tile);
-            const price = minPrice(tile.categories);
-            return (
-              <Link
-                key={tile.slug}
-                href={tile.href}
-                className={`group relative block overflow-hidden rounded-[14px] bg-[#F5F5F4] ${tile.tall ? "row-span-2 min-h-[260px]" : "aspect-square md:aspect-[4/3]"}`}
-              >
-                {src && <Image src={src} alt={tile.label} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />}
-                <span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-0.5 bg-gradient-to-t from-[#171717]/75 via-[#171717]/35 to-transparent p-3 pt-10 text-white sm:p-3.5">
-                  <b className="text-[15px] font-semibold leading-tight sm:text-[17px]">{tile.label}</b>
-                  {price !== undefined && <span className="text-[11px] opacity-90 sm:text-xs">{t("from_price", { price })}</span>}
-                </span>
-              </Link>
-            );
-          })}
-          {salesAvailable && (
-            <Link href="/products/sales" className="group relative block aspect-square overflow-hidden rounded-[14px] bg-[#171717] md:aspect-[4/3]">
-              {categoryImages.sales && (
-                <Image src={categoryImages.sales} alt={t("sales_tile")} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-              )}
-              <span className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-0.5 bg-gradient-to-t from-[#171717]/75 via-[#171717]/35 to-transparent p-3 pt-10 text-white sm:p-3.5">
-                <b className="text-[15px] font-semibold leading-tight sm:text-[17px]">{t("sales_tile")}</b>
-                <span className="text-[11px] opacity-90 sm:text-xs">{t("sales_tile_sub")}</span>
-              </span>
-            </Link>
+        <h3 className={groupTitle}>{t("group_floors")}</h3>
+        {/* Phone: wood spans the full width, laminate and SPC share the row below. */}
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 md:gap-3.5">
+          {floors.map((tile, i) =>
+            renderTile(
+              tile,
+              i === 0 ? "col-span-2 aspect-[16/10] md:col-span-1 md:aspect-[4/5]" : "aspect-square md:aspect-[4/5]",
+              i === 0 ? "(max-width: 768px) 100vw, 33vw" : "(max-width: 768px) 50vw, 33vw"
+            )
+          )}
+        </div>
+        <h3 className={`${groupTitle} mt-6 sm:mt-8`}>{t("group_finishing")}</h3>
+        <div className={`grid gap-2.5 md:gap-3.5 ${finishing.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
+          {finishing.map((tile) =>
+            renderTile(tile, "aspect-square md:aspect-[16/9]", finishing.length === 3 ? "(max-width: 768px) 33vw, 33vw" : "50vw")
           )}
         </div>
       </div>
