@@ -30,6 +30,9 @@ const useScrollDirection = () => {
       return;
     }
     const handleScroll = () => {
+      // The search overlay pins the page in place; the position changes that causes are not real scrolling.
+      if (document.documentElement.hasAttribute("data-search-open")) return;
+
       const currentScrollY = window.scrollY;
       const navbarElement = document.querySelector(".Navbar");
 

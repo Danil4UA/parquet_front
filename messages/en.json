@@ -535,6 +535,13 @@
     "title": "Effect Parquet"
   },
   "Search": {
+    "cancel": "Cancel",
+    "clear": "Clear",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
+    "noResultsFor": "Nothing found for “{query}”",
+    "noResultsTip": "Check the spelling or pick a category",
+    "viewAllCount": "All results · {count}",
     "placeholder": "Search...",
     "loading": "Loading...",
     "noResults": "No products found",

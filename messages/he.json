@@ -528,6 +528,13 @@
     "title": "אפקט פרקט"
   },
   "Search": {
+    "cancel": "ביטול",
+    "clear": "ניקוי",
+    "recent": "חיפושים אחרונים",
+    "clearRecent": "ניקוי",
+    "noResultsFor": "לא נמצאו תוצאות עבור «{query}»",
+    "noResultsTip": "בדקו את האיות או בחרו קטגוריה",
+    "viewAllCount": "כל התוצאות · {count}",
     "placeholder": "חיפוש...",
     "loading": "טוען...",
     "noResults": "לא נמצאו מוצרים",

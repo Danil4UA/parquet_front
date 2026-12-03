@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronRight, Instagram, Facebook, MessageSquare } from "lucide-react";
@@ -27,6 +28,10 @@ export const Sidebar = ({ collapsed, onClose }: SidebarProps) => {
   const isHebrew = lng === "he";
   const pathWithoutLang = pathname.replace(`/${lng}`, "") || "/";
   const { salesAvailable } = useSalesAvailable(lng);
+
+  // The drawer is rendered into <body>, which exists only in the browser.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const body = document.body;
@@ -67,7 +72,11 @@ export const Sidebar = ({ collapsed, onClose }: SidebarProps) => {
     SidebarItemsList.filter((item) => item.path !== "/" && !isProductLink(item)),
   ];
 
-  return (
+  if (!mounted) return null;
+
+  // Outside the navbar on purpose: the navbar is moved with a CSS transform while the page scrolls,
+  // and a transformed ancestor would become the box these "fixed" layers are positioned against.
+  return createPortal(
     <AnimatePresence>
       {!collapsed && (
         <>
@@ -167,7 +176,8 @@ export const Sidebar = ({ collapsed, onClose }: SidebarProps) => {
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 

@@ -184,6 +184,10 @@ html[lang="he"] p {
   html[data-menu-open] #enable-toolbar-trigger {
     translate: 0 -150px !important;
   }
+  /* Search: keep the trigger above the "All results" button. */
+  html[data-search-open] #enable-toolbar-trigger {
+    translate: 0 -76px !important;
+  }
   /* Filter sheet: keep the trigger above the Reset / Apply row. */
   html[data-filter-open] #enable-toolbar-trigger {
     translate: 0 -92px !important;

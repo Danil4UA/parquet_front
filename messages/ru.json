@@ -526,6 +526,13 @@
     "title": "Эффект Паркет"
   },
   "Search": {
+    "cancel": "Отмена",
+    "clear": "Очистить",
+    "recent": "Вы искали",
+    "clearRecent": "Очистить",
+    "noResultsFor": "По запросу «{query}» ничего не найдено",
+    "noResultsTip": "Проверьте написание или выберите категорию",
+    "viewAllCount": "Все результаты · {count}",
     "placeholder": "Поиск...",
     "loading": "Загрузка...",
     "noResults": "Товары не найдены",
