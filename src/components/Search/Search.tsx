@@ -291,7 +291,9 @@ export default function Search({ onClose }: SearchProps) {
     writeRecent([]);
   };
 
-  // Scrolling the results puts the keyboard away so the whole list is visible.
+  // Touching the list puts the keyboard away so the whole list is visible. This happens on the first touch,
+  // before the scroll starts: hiding the keyboard in the middle of a scroll gesture leaves the list
+  // unscrollable in iOS Safari until the keyboard is opened and closed again.
   const dismissKeyboard = () => {
     if (document.activeElement === inputRef.current) inputRef.current?.blur();
   };
@@ -391,7 +393,7 @@ export default function Search({ onClose }: SearchProps) {
         </form>
       </div>
 
-      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onTouchMove={dismissKeyboard}>
+      <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain" onTouchStart={dismissKeyboard}>
         <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           {!query ? (
             <div className="space-y-7">
