@@ -85,7 +85,6 @@ export default function Search({ onClose }: SearchProps) {
   const pathname = usePathname();
   const lng = pathname.split("/")[1];
   const router = useRouter();
-  const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -254,25 +253,6 @@ export default function Search({ onClose }: SearchProps) {
     };
   }, [dismiss]);
 
-  // Keep the overlay exactly over the visible part of the screen: when the on-screen keyboard opens,
-  // the results area shrinks to the space above it instead of continuing underneath.
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    const panel = panelRef.current;
-    if (!viewport || !panel) return;
-    const sync = () => {
-      panel.style.height = `${viewport.height}px`;
-      panel.style.top = `${viewport.offsetTop}px`;
-    };
-    sync();
-    viewport.addEventListener("resize", sync);
-    viewport.addEventListener("scroll", sync);
-    return () => {
-      viewport.removeEventListener("resize", sync);
-      viewport.removeEventListener("scroll", sync);
-    };
-  }, []);
-
   const remember = () => {
     if (query.length < 2) return;
     const next = [query, ...recent.filter((item) => item.toLowerCase() !== query.toLowerCase())].slice(0, RECENT_LIMIT);
@@ -359,16 +339,18 @@ export default function Search({ onClose }: SearchProps) {
 
   const hasResults = results.length > 0;
 
+  // The overlay always fills the whole screen and the on-screen keyboard slides over it. It is deliberately
+  // not resized to the space above the keyboard: on iOS that size arrives late, which left the page showing
+  // through below the overlay while the keyboard opened and closed.
   // Rendered into <body>: the navbar is moved with a CSS transform while the page scrolls, and a transformed
   // ancestor would become the box this "fixed" overlay is positioned against.
   return createPortal(
     <motion.div
-      ref={panelRef}
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-      className="fixed inset-x-0 top-0 z-[300] flex h-[100dvh] flex-col bg-white"
+      className="fixed inset-0 z-[300] flex flex-col bg-white"
       role="dialog"
       aria-modal="true"
       aria-label={t("placeholder")}
